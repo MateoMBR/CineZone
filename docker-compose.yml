@@ -1,0 +1,82 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./cinezone-backend
+    container_name: cinezone_backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./cinezone-backend:/app
+      - /app/node_modules
+      - ./uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - cinezone_network
+
+  frontend:
+    build: ./cinezone-frontend
+    container_name: cinezone_frontend
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./cinezone-frontend:/app
+      - /app/node_modules
+    networks:
+      - cinezone_network
+
+  db:
+    image: mariadb:11
+    container_name: cinezone_db
+    ports:
+      - "3306:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=${DB_PASSWORD}
+      - MYSQL_DATABASE=${DB_NAME}
+    volumes:
+      - cinezone_db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cinezone_network
+
+  phpmyadmin:
+    image: phpmyadmin
+    container_name: cinezone_phpmyadmin
+    ports:
+      - "8080:80"
+    environment:
+      - PMA_HOST=db
+      - PMA_USER=root
+      - PMA_PASSWORD=${DB_PASSWORD}
+    depends_on:
+      - db
+    networks:
+      - cinezone_network
+
+  nginx:
+    image: nginx:alpine
+    container_name: cinezone_nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - cinezone_network
+
+volumes:
+  cinezone_db_data:
+
+networks:
+  cinezone_network:
+    driver: bridge
