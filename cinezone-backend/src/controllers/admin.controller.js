@@ -1,3 +1,4 @@
+const logger = require('../utils/logger')
 const { validationResult } = require('express-validator')
 const { Film, User } = require('../models')
 const tmdb = require('../services/tmdb.service')
@@ -12,7 +13,7 @@ exports.createFilm = async (req, res) => {
     const film = await Film.create({ title, description, category, rating, year, posterUrl })
     res.status(201).json(film)
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur creation film' })
   }
 }
@@ -33,7 +34,7 @@ exports.updateFilm = async (req, res) => {
     await film.save()
     res.json(film)
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -43,7 +44,7 @@ exports.deleteFilm = async (req, res) => {
     await Film.destroy({ where: { id: req.params.id } })
     res.status(204).end()
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -58,7 +59,7 @@ exports.importTmdb = async (req, res) => {
     const film = await Film.create(data)
     res.status(201).json(film)
   } catch (err) {
-    console.log('import tmdb erreur :', err)
+    logger.info('import tmdb erreur :', err)
     res.status(500).json({ message: 'Erreur import TMDB' })
   }
 }
@@ -71,7 +72,7 @@ exports.uploadPoster = async (req, res) => {
     await film.save()
     res.json(film)
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -81,7 +82,7 @@ exports.getUsers = async (req, res) => {
     const users = await User.findAll({ attributes: { exclude: ['password'] } })
     res.json(users)
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -94,7 +95,7 @@ exports.updateUserRole = async (req, res) => {
     await user.save()
     res.json({ id: user.id, username: user.username, email: user.email, role: user.role })
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }

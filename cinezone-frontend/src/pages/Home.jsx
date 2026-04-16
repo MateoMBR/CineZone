@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import DOMPurify from 'dompurify'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import FilmCard from '../components/FilmCard'
@@ -49,7 +50,7 @@ export default function Home() {
             {recos.map(({ film, reason }) => film && (
               <div key={film.id} className="rec-card">
                 <FilmCard film={film} />
-                <p className="rec-reason">{reason}</p>
+                <p className="rec-reason" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(reason) }} />
               </div>
             ))}
           </div>

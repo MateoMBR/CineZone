@@ -1,15 +1,31 @@
+const logger = require('../utils/logger')
 const axios = require('axios')
 
 // https://docs.mistral.ai/api/
 const MISTRAL_URL = 'https://api.mistral.ai/v1/chat/completions'
 
+// pricing mistral-small : ~0.2$/1M tokens input, ~0.6$/1M output (avril 2025)
+const PRIX_INPUT = 0.2 / 1_000_000
+const PRIX_OUTPUT = 0.6 / 1_000_000
+
 const callMistral = async (messages, model = 'mistral-small-latest') => {
-  const res = await axios.post(
-    MISTRAL_URL,
-    { model, messages },
-    { headers: { Authorization: `Bearer ${process.env.MISTRAL_API_KEY}`, 'Content-Type': 'application/json' } }
-  )
-  return res.data.choices[0].message.content
+  const debut = Date.now()
+  try {
+    const res = await axios.post(
+      MISTRAL_URL,
+      { model, messages },
+      { headers: { Authorization: `Bearer ${process.env.MISTRAL_API_KEY}`, 'Content-Type': 'application/json' } }
+    )
+    const usage = res.data.usage
+    const duree = Date.now() - debut
+    const cout = (usage.prompt_tokens * PRIX_INPUT + usage.completion_tokens * PRIX_OUTPUT).toFixed(6)
+    logger.info(`mistral [${model}] - tokens: ${usage.prompt_tokens}in/${usage.completion_tokens}out - coût: $${cout} - ${duree}ms`)
+    return res.data.choices[0].message.content
+  } catch (err) {
+    const duree = Date.now() - debut
+    logger.error(`mistral erreur après ${duree}ms : ${err.response?.status} ${err.message}`)
+    throw err
+  }
 }
 
 exports.getRecommendations = async ({ favorites, watchlist, ratings, availableFilms }) => {
@@ -29,7 +45,7 @@ Retourne UNIQUEMENT un JSON valide sans markdown : [{"filmId": 12, "reason": "..
   try {
     return JSON.parse(match[0])
   } catch (err) {
-    console.log('erreur parsing reco mistral :', err)
+    logger.info('erreur parsing reco mistral :', err)
     return []
   }
 }

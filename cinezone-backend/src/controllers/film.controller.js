@@ -1,3 +1,4 @@
+const logger = require('../utils/logger')
 const { Op } = require('sequelize')
 const { Film, History } = require('../models')
 
@@ -27,7 +28,7 @@ exports.getAll = async (req, res) => {
       totalPages: Math.ceil(count / nb)
     })
   } catch (err) {
-    console.log('getAll films erreur :', err)
+    logger.info('getAll films erreur :', err)
     res.status(500).json({ message: 'Erreur serveur' })
   }
 }
@@ -41,12 +42,12 @@ exports.getOne = async (req, res) => {
       History.findOrCreate({
         where: { userId: req.user.id, filmId: film.id },
         defaults: { viewedAt: new Date() }
-      }).catch(err => console.log('historique erreur :', err))
+      }).catch(err => logger.info('historique erreur :', err))
     }
 
     res.json(film)
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -56,7 +57,7 @@ exports.getCategories = async (req, res) => {
     const rows = await Film.findAll({ attributes: ['category'], group: ['category'], raw: true })
     res.json(rows.map(r => r.category).filter(Boolean).sort())
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }

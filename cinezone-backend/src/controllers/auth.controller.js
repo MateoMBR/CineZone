@@ -1,3 +1,4 @@
+const logger = require('../utils/logger')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const { validationResult } = require('express-validator')
@@ -29,7 +30,7 @@ exports.register = async (req, res) => {
     const token = genToken(user)
     res.status(201).json({ token, user: { id: user.id, username: user.username, email: user.email, role: user.role } })
   } catch (err) {
-    console.log('erreur register :', err)
+    logger.info('erreur register :', err)
     res.status(500).json({ message: 'Erreur serveur' })
   }
 }
@@ -49,7 +50,7 @@ exports.login = async (req, res) => {
 
     res.json({ token: genToken(user), user: { id: user.id, username: user.username, email: user.email, role: user.role } })
   } catch (err) {
-    console.log('erreur login :', err)
+    logger.info('erreur login :', err)
     res.status(500).json({ message: 'Erreur serveur' })
   }
 }
@@ -60,7 +61,7 @@ exports.me = async (req, res) => {
     if (!user) return res.status(404).json({ message: 'Utilisateur introuvable' })
     res.json(user)
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur serveur' })
   }
 }
@@ -74,7 +75,7 @@ exports.updateMe = async (req, res) => {
     await user.save()
     res.json({ id: user.id, username: user.username, email: user.email, role: user.role })
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
