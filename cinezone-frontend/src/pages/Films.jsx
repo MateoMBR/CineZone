@@ -4,6 +4,7 @@ import api from '../services/api'
 import FilmCard from '../components/FilmCard'
 import FilterBar from '../components/FilterBar'
 import Pagination from '../components/Pagination'
+import { useFavoris } from '../hooks/useFavoris'
 
 export default function Films() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -11,6 +12,7 @@ export default function Films() {
   const [total, setTotal] = useState(0)
   const [totalPages, setTotalPages] = useState(1)
   const [loading, setLoading] = useState(true)
+  const favIds = useFavoris()
 
   const filtres = {
     search: searchParams.get('search') || '',
@@ -55,7 +57,7 @@ export default function Films() {
         <p className="empty">Aucun film ne correspond à votre recherche.</p>
       ) : (
         <div className="film-grid">
-          {films.map(film => <FilmCard key={film.id} film={film} />)}
+          {films.map(film => <FilmCard key={film.id} film={film} favori={favIds.has(film.id)} />)}
         </div>
       )}
       <Pagination

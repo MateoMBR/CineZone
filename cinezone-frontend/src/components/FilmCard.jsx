@@ -1,17 +1,32 @@
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import api from '../services/api'
+import HeartIcon from './HeartIcon'
 
 const imgPlaceholder = 'https://via.placeholder.com/300x450/1a1a1a/444?text=no+poster'
 
-export default function FilmCard({ film, onFavoriteToggle }) {
+export default function FilmCard({ film, favori = false }) {
   const { user } = useAuth()
+  const [isFav, setIsFav] = useState(favori)
 
-  const ajouterFavori = async (e) => {
+  // sync quand le parent charge les favoris en async
+  useEffect(() => { setIsFav(favori) }, [favori])
+
+  const toggleFavori = async (e) => {
     e.preventDefault()
     if (!user) return
-    await api.post(`/me/favorites/${film.id}`).catch(err => console.log(err))
-    onFavoriteToggle?.()
+    try {
+      if (isFav) {
+        await api.delete(`/me/favorites/${film.id}`)
+        setIsFav(false)
+      } else {
+        await api.post(`/me/favorites/${film.id}`)
+        setIsFav(true)
+      }
+    } catch (err) {
+      console.log(err)
+    }
   }
 
   return (
@@ -29,7 +44,7 @@ export default function FilmCard({ film, onFavoriteToggle }) {
           {film.rating && (
             <span className="film-rating-badge">{film.rating.toFixed(1)}</span>
           )}
-          {film.category && (
+          {film.category && film.category !== 'Inconnu' && (
             <span className="film-category-badge">{film.category}</span>
           )}
           <span className="film-year-badge">{film.year}</span>
@@ -37,8 +52,12 @@ export default function FilmCard({ film, onFavoriteToggle }) {
       </div>
 
       {user && (
-        <button className="btn-favorite" onClick={ajouterFavori} title="Ajouter aux favoris">
-          ♥
+        <button
+          className={`btn-favorite${isFav ? ' active' : ''}`}
+          onClick={toggleFavori}
+          title={isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+        >
+          <HeartIcon size={14} filled={isFav} />
         </button>
       )}
     </Link>

@@ -4,12 +4,14 @@ import DOMPurify from 'dompurify'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import FilmCard from '../components/FilmCard'
+import { useFavoris } from '../hooks/useFavoris'
 
 export default function Home() {
   const { user } = useAuth()
   const [recos, setRecos] = useState([])
   const [topFilms, setTopFilms] = useState([])
   const [recentFilms, setRecentFilms] = useState([])
+  const favIds = useFavoris()
 
   useEffect(() => {
     api.get('/films?limit=8&sort=rating_desc').then(res => setTopFilms(res.data.films)).catch(err => console.log(err))
@@ -49,7 +51,7 @@ export default function Home() {
           <div className="rec-grid">
             {recos.map(({ film, reason }) => film && (
               <div key={film.id} className="rec-card">
-                <FilmCard film={film} />
+                <FilmCard film={film} favori={favIds.has(film.id)} />
                 <p className="rec-reason" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(reason) }} />
               </div>
             ))}
@@ -65,7 +67,7 @@ export default function Home() {
         <div className="film-grid">
           {topFilms.length === 0
             ? Array(8).fill(0).map((_, i) => <div key={i} className="film-card-skeleton" />)
-            : topFilms.map(film => <FilmCard key={film.id} film={film} />)
+            : topFilms.map(film => <FilmCard key={film.id} film={film} favori={favIds.has(film.id)} />)
           }
         </div>
       </section>
@@ -78,7 +80,7 @@ export default function Home() {
         <div className="film-grid">
           {recentFilms.length === 0
             ? Array(8).fill(0).map((_, i) => <div key={i} className="film-card-skeleton" />)
-            : recentFilms.map(film => <FilmCard key={film.id} film={film} />)
+            : recentFilms.map(film => <FilmCard key={film.id} film={film} favori={favIds.has(film.id)} />)
           }
         </div>
       </section>
