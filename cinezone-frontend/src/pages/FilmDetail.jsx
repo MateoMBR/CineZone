@@ -178,21 +178,27 @@ export default function FilmDetail() {
       </div>
 
       {user && (
-        <form className="rating-form" onSubmit={noterFilm}>
+        <form className="rating-form" onSubmit={noterFilm} aria-label="Formulaire de notation">
           <h3>Ma note</h3>
           <div className="rating-row">
-            <span className="rating-score">{score}</span>
+            <span className="rating-score" aria-live="polite" aria-atomic="true">{score}</span>
+            <label htmlFor="note-range" className="sr-only">Note de {score} sur 10</label>
             <input
+              id="note-range"
               type="range" min="1" max="10" step="1"
               value={score}
               onChange={e => setScore(parseInt(e.target.value))}
+              aria-label={`Note : ${score} sur 10`}
             />
-            <span style={{ color: 'var(--text2)', fontSize: '0.875rem' }}>/ 10</span>
+            <span aria-hidden="true" style={{ color: 'var(--text2)', fontSize: '0.875rem' }}>/ 10</span>
           </div>
+          <label htmlFor="note-comment" className="sr-only">Commentaire</label>
           <textarea
+            id="note-comment"
             placeholder="Commentaire optionnel..."
             value={comment}
             onChange={e => setComment(e.target.value)}
+            aria-label="Commentaire optionnel"
           />
           {errNote && <p style={{ color: '#f87171', fontSize: '0.8rem' }}>{errNote}</p>}
           {msg && <p style={{ color: '#4ade80', fontSize: '0.8rem' }}>{msg}</p>}

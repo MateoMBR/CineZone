@@ -1,3 +1,4 @@
+const logger = require('../utils/logger')
 const { Favorite, Watchlist, Rating, History, Film } = require('../models')
 
 exports.getFavorites = async (req, res) => {
@@ -5,7 +6,7 @@ exports.getFavorites = async (req, res) => {
     const favs = await Favorite.findAll({ where: { userId: req.user.id }, include: Film })
     res.json(favs.map(f => f.Film))
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -17,7 +18,7 @@ exports.addFavorite = async (req, res) => {
     })
     res.status(created ? 201 : 200).json(fav)
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -27,7 +28,7 @@ exports.removeFavorite = async (req, res) => {
     await Favorite.destroy({ where: { userId: req.user.id, filmId: req.params.filmId } })
     res.status(204).end()
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -37,7 +38,7 @@ exports.getWatchlist = async (req, res) => {
     const watchlist = await Watchlist.findAll({ where: { userId: req.user.id }, include: Film })
     res.json(watchlist)
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -50,7 +51,7 @@ exports.addWatchlist = async (req, res) => {
     })
     res.status(created ? 201 : 200).json(item)
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -63,7 +64,7 @@ exports.updateWatchlist = async (req, res) => {
     await item.save()
     res.json(item)
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -73,7 +74,7 @@ exports.removeWatchlist = async (req, res) => {
     await Watchlist.destroy({ where: { userId: req.user.id, filmId: req.params.filmId } })
     res.status(204).end()
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -83,7 +84,7 @@ exports.getRatings = async (req, res) => {
     const notes = await Rating.findAll({ where: { userId: req.user.id }, include: Film })
     res.json(notes)
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -102,7 +103,7 @@ exports.upsertRating = async (req, res) => {
     }
     res.status(created ? 201 : 200).json(note)
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -112,7 +113,7 @@ exports.removeRating = async (req, res) => {
     await Rating.destroy({ where: { userId: req.user.id, filmId: req.params.filmId } })
     res.status(204).end()
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -127,7 +128,7 @@ exports.getHistory = async (req, res) => {
     })
     res.json(historique)
   } catch (err) {
-    console.log(err)
+    logger.info(err)
     res.status(500).json({ message: 'Erreur' })
   }
 }

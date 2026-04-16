@@ -1,3 +1,4 @@
+const logger = require('../utils/logger')
 const { Op } = require('sequelize')
 const { Film, Favorite, Watchlist, Rating } = require('../models')
 const mistral = require('../services/mistral.service')
@@ -18,7 +19,7 @@ exports.recommend = async (req, res) => {
     ])
 
     const dispo = tousLesFilms.filter(f => !dejaVus.has(f.id))
-    console.log(`recommandations user ${userId} - ${dispo.length} films dispo`)
+    logger.info(`recommandations user ${userId} - ${dispo.length} films dispo`)
 
     const reco = await mistral.getRecommendations({ favorites: favs, watchlist, ratings: notes, availableFilms: dispo })
 
@@ -31,7 +32,7 @@ exports.recommend = async (req, res) => {
         .filter(r => r.film)
     )
   } catch (err) {
-    console.log('erreur recommandations :', err)
+    logger.info('erreur recommandations :', err)
     res.status(500).json({ message: 'Erreur' })
   }
 }
@@ -52,7 +53,7 @@ exports.chat = async (req, res) => {
 
     res.json({ reply, films })
   } catch (err) {
-    console.log('chat erreur :', err)
+    logger.info('chat erreur :', err)
     res.status(500).json({ message: 'Erreur' })
   }
 }

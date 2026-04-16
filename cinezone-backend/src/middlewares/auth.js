@@ -1,3 +1,4 @@
+const logger = require('../utils/logger')
 const jwt = require('jsonwebtoken')
 
 module.exports = (req, res, next) => {
@@ -10,7 +11,7 @@ module.exports = (req, res, next) => {
     req.user = jwt.verify(tok, process.env.JWT_SECRET)
     next()
   } catch (err) {
-    console.log('token invalide :', err.message)
+    logger.info('token invalide :', err.message)
     res.status(401).json({ message: 'Token invalide ou expiré' })
   }
 }

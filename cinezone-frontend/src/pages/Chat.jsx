@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import DOMPurify from 'dompurify'
 import api from '../services/api'
 import FilmCard from '../components/FilmCard'
 
@@ -53,7 +54,10 @@ export default function Chat() {
       <div className="chat-messages">
         {messages.map((msg, i) => (
           <div key={i} className={`message message-${msg.role}`}>
-            <div className="bubble">{msg.content}</div>
+            <div
+              className="bubble"
+              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(msg.content) }}
+            />
             {msg.films?.length > 0 && (
               <div className="chat-films">
                 {msg.films.map(film => <FilmCard key={film.id} film={film} />)}
