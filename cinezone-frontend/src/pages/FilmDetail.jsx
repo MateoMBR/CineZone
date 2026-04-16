@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import api from '../services/api'
 import { useAuth } from '../context/AuthContext'
+import HeartIcon from '../components/HeartIcon'
 
 const noImg = 'https://via.placeholder.com/300x450/222/555?text=pas+de+poster'
 
@@ -106,7 +107,7 @@ export default function FilmDetail() {
         </div>
         <div className="film-detail-info">
           <div className="film-detail-tags">
-            {film.category && <span className="film-tag">{film.category}</span>}
+            {film.category && film.category !== 'Inconnu' && <span className="film-tag">{film.category}</span>}
             {film.year && <span className="film-tag">{film.year}</span>}
             {film.rating && <span className="film-tag accent">{film.rating.toFixed(1)} / 10</span>}
           </div>
@@ -133,7 +134,7 @@ export default function FilmDetail() {
                   display: 'flex', alignItems: 'center', gap: '0.5rem'
                 }}
               >
-                <span style={{ fontSize: '1rem' }}>{isFav ? '♥' : '♡'}</span>
+                <HeartIcon filled={isFav} size={16} />
                 {isFav ? 'Dans les favoris' : 'Ajouter aux favoris'}
               </button>
 
