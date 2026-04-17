@@ -586,12 +586,137 @@ main { max-width: 1280px; margin: 0 auto; padding: 0 2rem 4rem; }
 .msg-error   { color: #f87171; font-size: 0.8rem; }
 .divider { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
 
+/* ─── BURGER ──────────────────────────────────────── */
+.burger {
+  display: none;
+  flex-direction: column; justify-content: center; align-items: center;
+  gap: 5px;
+  width: 40px; height: 40px;
+  background: none; border: none; cursor: pointer;
+  padding: 6px; border-radius: var(--radius);
+  z-index: 310;
+}
+.burger span {
+  display: block;
+  width: 22px; height: 2px;
+  background: var(--text);
+  border-radius: 2px;
+  transition: transform 0.3s, opacity 0.2s, width 0.3s;
+  transform-origin: center;
+}
+/* croix quand ouvert */
+.nav-open .burger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav-open .burger span:nth-child(2) { opacity: 0; width: 0; }
+.nav-open .burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.nav-overlay {
+  display: none;
+}
+
 /* ─── RESPONSIVE ──────────────────────────────────── */
 @media (max-width: 768px) {
+  /* layout */
   main { padding: 0 1rem 3rem; }
+
+  /* navbar */
   .navbar { padding: 0 1rem; }
-  .film-detail-hero { flex-direction: column; }
-  .film-detail-poster { width: 100%; max-width: 240px; }
-  .hero h1 { font-size: 2.2rem; }
-  .film-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .burger { display: flex; }
+
+  .nav-overlay {
+    display: block;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    z-index: 290;
+  }
+
+  .navbar-links {
+    position: fixed;
+    top: 0; right: -100%;
+    width: min(75vw, 280px);
+    height: 100vh;
+    background: var(--bg2);
+    border-left: 1px solid var(--border);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 80px 0 2rem;
+    transition: right 0.3s ease;
+    z-index: 300;
+    overflow-y: auto;
+  }
+  .navbar-links.is-open { right: 0; }
+
+  .navbar-links a,
+  .navbar-links button {
+    width: 100%;
+    padding: 1rem 1.5rem;
+    font-size: 0.95rem;
+    border-radius: 0;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    letter-spacing: 0.04em;
+  }
+  .navbar-links a::after { display: none; }
+  .navbar-links button {
+    background: none;
+    color: var(--text2);
+    cursor: pointer;
+  }
+  .nav-cta {
+    margin: 1rem 1.5rem 0 !important;
+    width: calc(100% - 3rem) !important;
+    text-align: center !important;
+    border-radius: var(--radius) !important;
+    padding: 0.75rem 1rem !important;
+  }
+
+  /* hero */
+  .hero { padding: 3.5rem 0 2.5rem; }
+  .hero h1 { font-size: 2rem; }
+  .hero-sub { font-size: 0.9rem; }
+  .hero-actions { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+  .hero-actions a { width: 100%; text-align: center; }
+
+  /* films */
+  .film-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 0.75rem; }
+  .film-card-always h3 { font-size: 0.75rem; }
+
+  /* filtres */
+  .filterbar { flex-direction: column; gap: 0.6rem; }
+  .filterbar input,
+  .filterbar select { width: 100%; }
+
+  /* film detail */
+  .film-detail-hero { flex-direction: column; gap: 1.5rem; }
+  .film-detail-poster { width: 100%; max-width: 180px; margin: 0 auto; }
+  .film-actions { flex-wrap: wrap; }
+
+  /* pagination */
+  .pagination { gap: 0.25rem; }
+  .pagination button { min-width: 34px; height: 34px; font-size: 0.8rem; }
+
+  /* profile */
+  .tabs { overflow-x: auto; gap: 0; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { white-space: nowrap; padding: 0.6rem 1rem; font-size: 0.8rem; }
+
+  /* chat */
+  .chat-page { padding-top: 1rem; }
+  .message { max-width: 92%; }
+
+  /* rating form */
+  .rating-form { padding: 1.25rem; }
+
+  /* sections */
+  .section-header h2 { font-size: 1.1rem; }
+
+  /* admin */
+  .admin-table { font-size: 0.8rem; }
+  .admin-table th:nth-child(1),
+  .admin-table td:nth-child(1) { display: none; }
+  .admin-toolbar { flex-direction: column; gap: 0.75rem; }
+  .import-form { width: 100%; }
+  .import-form input { flex: 1; }
 }
